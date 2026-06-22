@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armytek - СДЭК интеграция</title>
+<style>
+body{font-family:Arial,sans-serif;padding:20px}
+.delivery-options{max-width:900px;margin:auto}
+.option{margin:10px 0}
+#cdek-map{display:none;height:500px;border:1px solid #ddd;margin-top:15px}
+#cdek-courier{display:none;margin-top:15px}
+.input-field{width:100%;max-width:500px;padding:10px}
+.error-message{color:red;display:none;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="delivery-options">
+<h3>Выберите способ доставки</h3>
+
+<div class="option">
+<label><input type="radio" name="cdek_type" value="pvz"> СДЭК до ПВЗ</label>
+</div>
+
+<div class="option">
+<label><input type="radio" name="cdek_type" value="courier"> СДЭК курьером до двери</label>
+</div>
+
+<div id="cdek-error" class="error-message">
+К сожалению, доставка СДЭК в данный регион недоступна.
+</div>
+
+<div id="cdek-map"></div>
+
+<div id="cdek-courier">
+<input type="text" id="cdek-address" class="input-field"
+placeholder="Город, улица, дом, квартира">
+</div>
+
+<input type="hidden" id="cdek-pvz-code" name="cdek_pvz_code">
+<input type="hidden" id="cdek-pvz-address" name="cdek_pvz_address">
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@cdek-it/widget@3" type="text/javascript"></script>
+
+<script>
+let cdekWidget = null;
+
+function initCdekWidget(){
+    if(cdekWidget) return;
+
+    if(typeof CDEKWidget === 'undefined'){
+        console.warn('Необходимо подключить официальный виджет СДЭК');
+        return;
+    }
+
+    cdekWidget = new CDEKWidget({
+        root:'cdek-map',
+        servicePath:'/cdek/service.php',
+        defaultLocation:'Москва',
+        onChoose:function(type, tariff, address){
+            document.getElementById('cdek-pvz-code').value = address.code || '';
+            document.getElementById('cdek-pvz-address').value = address.address || '';
+        }
+    });
+}
+
+document.querySelectorAll('input[name="cdek_type"]').forEach(el=>{
+    el.addEventListener('change',function(){
+
+        const map=document.getElementById('cdek-map');
+        const courier=document.getElementById('cdek-courier');
+
+        if(this.value==='pvz'){
+            map.style.display='block';
+            courier.style.display='none';
+            initCdekWidget();
+        }
+
+        if(this.value==='courier'){
+            map.style.display='none';
+            courier.style.display='block';
+        }
+    });
+});
+</script>
+
+</body>
+</html>
